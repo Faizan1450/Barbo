@@ -2295,10 +2295,11 @@ app.post('/api/admin/applications/:id/approve', async (req, res) => {
 
     // 7. Send credentials email to the approved barber
     try {
+      const clientUrl = process.env.CLIENT_URL || process.env.FRONTEND_URL || process.env.APP_URL || req.headers.origin || (req.headers.referer ? req.headers.referer.replace(/\/$/, '') : 'https://barbo.up.railway.app');
       await sendMail({
         to: app.email.trim().toLowerCase(),
         subject: 'Welcome to Barbo - Your Salon Application has been Approved!',
-        text: `Congratulations! Your salon "${app.shop_name}" has been approved on Barbo. You can log in using your registered email and the following temporary password: ${generatedPassword}. Please change your password from your settings dashboard after logging in.`,
+        text: `Congratulations! Your salon "${app.shop_name}" has been approved on Barbo. You can log in using your registered email and the following temporary password: ${generatedPassword}. Please change your password from your settings dashboard after logging in at: ${clientUrl}`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0f172a; color: #f8fafc; padding: 30px; border-radius: 12px; border: 1px solid #1e293b;">
             <h2 style="color: #d4a359; text-transform: uppercase; margin-bottom: 20px; font-weight: 800;">WELCOME TO BARBO!</h2>
@@ -2306,7 +2307,7 @@ app.post('/api/admin/applications/:id/approve', async (req, res) => {
             <p style="font-size: 1rem; color: #cbd5e1; line-height: 1.6;">Your partner user account has been successfully provisioned. You can access your settings dashboard and manage your salon appointments using the login credentials below:</p>
             
             <div style="background-color: #1e293b; padding: 20px; border-radius: 8px; margin: 25px 0; border: 1px solid #334155; font-size: 0.95rem;">
-              <p style="margin: 0 0 10px 0; color: #cbd5e1;"><strong>Portal URL:</strong> <a href="http://localhost:5173" style="color: #d4a359; text-decoration: underline;">Open Barbo App</a></p>
+              <p style="margin: 0 0 10px 0; color: #cbd5e1;"><strong>Portal URL:</strong> <a href="${clientUrl}" style="color: #d4a359; text-decoration: underline;">Open Barbo App</a></p>
               <p style="margin: 0 0 10px 0; color: #cbd5e1;"><strong>Email:</strong> ${app.email.trim().toLowerCase()}</p>
               <p style="margin: 0; color: #cbd5e1;"><strong>Temporary Password:</strong> <strong style="color: #d4a359; font-family: monospace; font-size: 1.1rem;">${generatedPassword}</strong></p>
             </div>
